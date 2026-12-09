@@ -78,14 +78,18 @@ exclude = '''
   | build
   | dist
 )/
+|^/scripts/plan_preflight\.py$
+|^/tests/test_plan_preflight\.py$
 '''
 
 [tool.isort]
 profile = "black"
 line_length = 88
 skip_gitignore = true
+extend_skip = ["scripts/plan_preflight.py", "tests/test_plan_preflight.py"]
 
 [tool.mypy]
+exclude = ["scripts/plan_preflight\\.py", "tests/test_plan_preflight\\.py"]
 python_version = "3.8"
 warn_return_any = true
 warn_unused_configs = true

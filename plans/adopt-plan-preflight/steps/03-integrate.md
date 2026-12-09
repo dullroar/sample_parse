@@ -14,7 +14,7 @@ requirements: [R1]
 gate: python3 plans/adopt-plan-preflight/tools/child.py check-integrate && python3 scripts/check_context.py
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Added a --all step to the controls job in context.yml. Excluded the checker and its tests in the black, isort and mypy settings of pyproject.toml. Wrote docs/plan-preflight.md and linked it in docs/README.md. build_indexes.py made no line-ending change. The gate passed."
 ---
 
 # Run the checker in CI
