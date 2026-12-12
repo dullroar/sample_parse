@@ -12,58 +12,32 @@ import pytest
 from sample_parse import parse_string_to_typed
 
 
-# Test cases as a list of tuples: (input, expected_output)
+# Cases not covered by the grouped tests below: (input, expected_output)
 PARSE_TEST_CASES = [
     # ===== JSON PARSING TESTS =====
     # JSON objects
-    ('{"key": "value"}', {"key": "value"}),
     ('{"a": 1, "b": 2}', {"a": 1, "b": 2}),
     ('{}', {}),
 
     # JSON arrays
-    ('[1, 2, 3]', [1, 2, 3]),
     ('[]', []),
     ('["a", "b", "c"]', ["a", "b", "c"]),
 
-    # JSON primitives
-    ('true', True),
-    ('false', False),
-    ('null', None),
-
     # JSON numbers
-    ('42', 42),
-    ('3.14', 3.14),
     ('-10', -10),
     ('-0.5', -0.5),
-    ('1e10', 1e10),
     ('1.5e-3', 1.5e-3),
 
     # ===== PYTHONIC LITERAL TESTS (non-JSON) =====
-    # Python True/False/None (not JSON)
-    ('True', True),
-    ('False', False),
-    ('None', None),
-
     # Python tuples (not valid JSON)
-    ('(1, 2, 3)', (1, 2, 3)),
-    ('()', ()),
     ('("a", "b")', ("a", "b")),
-
-    # Python sets (not valid JSON)
-    ('{1, 2, 3}', {1, 2, 3}),
-    ('{42}', {42}),
-
-    # Python lists with various types
-    ('[1, 2, 3]', [1, 2, 3]),
 
     # ===== REGEX PATTERN TESTS =====
     # Regex with / / delimiters
     ('/hello/', re.compile('hello')),
-    ('/[a-z]+/', re.compile('[a-z]+')),
     ('/^test$/', re.compile('^test$')),
 
     # Regex with metacharacters (no delimiters)
-    ('[a-z]+', re.compile('[a-z]+')),
     ('\\d{3}', re.compile('\\d{3}')),
     ('^start', re.compile('^start')),
     ('end$', re.compile('end$')),
@@ -72,33 +46,24 @@ PARSE_TEST_CASES = [
     ('.*', re.compile('.*')),
 
     # ===== FLOAT PARSING TESTS =====
-    ('3.14', 3.14),
-    ('.5', 0.5),
-    ('1e10', 1e10),
     ('1E10', 1e10),
     ('1e-10', 1e-10),
-    ('-3.14', -3.14),
     ('+2.5', 2.5),
     ('0.0', 0.0),
 
     # ===== INTEGER PARSING TESTS =====
     # Decimal integers
     ('0', 0),
-    ('42', 42),
-    ('-7', -7),
     ('+10', 10),
 
     # Hex integers
-    ('0xFF', 255),
     ('0xff', 255),
     ('0x10', 16),
 
     # Octal integers
-    ('0o10', 8),
     ('0O77', 63),
 
     # Binary integers
-    ('0b101', 5),
     ('0B1010', 10),
 
     # ===== EDGE CASES & FALLBACKS TO STRING =====
@@ -107,21 +72,13 @@ PARSE_TEST_CASES = [
     ('  42  ', 42),
     ('\t3.14\n', 3.14),
 
-    # Empty and whitespace-only
-    ('', ''),
-    ('   ', '   '),
-
     # Invalid JSON/literals that should be strings
-    ('not a number', 'not a number'),
     # Note: {invalid} contains {} which are regex metacharacters
     ('{invalid}', re.compile('{invalid}')),
-    ('[unclosed', '[unclosed'),
     # Note: {"bad": invalid} contains {} which are regex metacharacters
     ('{"bad": invalid}', re.compile('{"bad": invalid}')),
 
     # Plain words (should NOT be treated as regex)
-    ('hello', 'hello'),
-    ('world', 'world'),
     ('foo', 'foo'),
 
     # Strings that happen to compile as regex but are plain text
@@ -130,12 +87,8 @@ PARSE_TEST_CASES = [
 
     # ===== NON-STRING PASSTHROUGH =====
     # These should pass through unchanged
-    (42, 42),
-    (3.14, 3.14),
     (True, True),
     (None, None),
-    ([1, 2, 3], [1, 2, 3]),
-    ({"key": "value"}, {"key": "value"}),
 ]
 
 
