@@ -16,3 +16,11 @@ The complete pytest count moved from 122 to 85. The candidate retained 36 parame
 Supplemental coverage.py 7.18.0 runs inside the existing Docker image recipe compared exact executable line and branch sets for all three source modules. The sets matched. `common.py` executed 44 of 46 statements and all eight branches. `__init__.py` executed all five statements. The automated suite has no direct CLI coverage. Another isolated Docker comparison executed 11 installed `sample` invocations for the readme examples, version, JSON serialization and invalid arguments. Exit codes, standard output and standard error matched byte-for-byte, including both usage errors and the existing serialization diagnostic. These smoke probes are separate from the timed gate and the coverage measurement.
 
 The local tracked guard, context shim and active plan preflight also passed. The two stock hosted workflow jobs remain `check` and `controls` for PRs and pushes to `master`. The Docker path, environment, workflow steps, triggers and check names are unchanged. Branch rules require these two jobs in strict mode. There are no artifacts or deploy stages in this workflow.
+
+## Hosted implementation candidate
+
+[PR #10](https://github.com/dullroar/sample_parse/pull/10) had base `0cc7baef731164d83def5a75d6912cbac8deb28a`, implementation head `33ae346acad9437f46c8663ca70a4ef699ff71d2` and synthetic candidate `cc61ce44f25a13b217dd17757f75cdc88f1b2ddb`. The candidate had the recorded base and head parents and its tree matched the head tree.
+
+- `.github/workflows/context.yml` attempt 1 completed with `check` (success), `controls` (success). The job log confirms checkout `cc61ce44f25a13b217dd17757f75cdc88f1b2ddb`. [Actions run](https://github.com/dullroar/sample_parse/actions/runs/49042012695)
+
+The archive update requires an independent exact-head run before merge. The PR keeps that final hosted result and merge record.
