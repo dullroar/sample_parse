@@ -1,6 +1,6 @@
 ---
 id: 02-reuse
-status: pending
+status: done
 depends_on: [01-baseline]
 touches:
   - "plans/test-ci-coverage/records/assertions.md"
@@ -11,7 +11,7 @@ touches:
 lane: none
 gate: "test -s plans/test-ci-coverage/records/assertions.md && test -s plans/test-ci-coverage/records/reuse.md && python3 scripts/plan_preflight.py --all"
 requirements: [R2]
-evidence: ""
+evidence: "Consolidated 37 redundant parameter rows into the existing grouped test owners. Verified all 69 unique parser inputs, mapped IDs, 85 passing native tests and 80 subtests, and four red scratch probes. See records/assertions.md and records/reuse.md."
 ---
 
 # Reuse metadata and consolidate equivalent assertions

@@ -163,8 +163,8 @@ pytest tests/ --cov=sample --cov-report=term-missing
 
 ### Test suite organization
 
-**89 total tests** organized into:
-- **73 parametrized test cases** covering all parsing pathways:
+**52 parser tests** in `tests/test_common.py` (85 collected tests across all test modules), organized into:
+- **36 parametrized test cases** covering all parsing pathways:
   - JSON (objects, arrays, primitives, numbers)
   - Python literals (tuples, sets, True/False, None)
   - Regex patterns (with and without delimiters)
@@ -191,7 +191,7 @@ sample/
 ├── tests/                          # Test suite (pytest)
 │   ├── __init__.py
 │   ├── conftest.py                 # pytest configuration and fixtures
-│   └── test_common.py              # 89 parametrized and integration tests
+│   └── test_common.py              # 52 parametrized and integration tests
 ├── .vscode/                        # VS Code workspace settings
 │   └── settings.json               # Pylint configuration for VS Code
 ├── examples.py                     # Quick-start examples (run this first!)
@@ -273,3 +273,5 @@ Contributions are welcome! Please feel free to submit a pull request or open an 
 ## Author
 
 Your Name - [your.email@example.com](mailto:your.email@example.com)
+
+Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.

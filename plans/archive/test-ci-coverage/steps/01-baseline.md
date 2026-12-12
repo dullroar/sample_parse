@@ -1,13 +1,13 @@
 ---
 id: 01-baseline
-status: pending
+status: done
 depends_on: []
 touches:
   - "plans/test-ci-coverage/records/baseline.md"
 lane: none
 gate: "test -s plans/test-ci-coverage/records/baseline.md && python3 scripts/plan_preflight.py --all"
 requirements: [R1]
-evidence: ""
+evidence: "Native and Docker baselines, exact 122 IDs and 80 native subtests, parser and CLI trace, and exact hosted check controls evidence. See records/baseline.md."
 ---
 
 # Measure the complete current gate
