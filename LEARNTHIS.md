@@ -312,7 +312,7 @@ In many languages, testing is an afterthought. Python culture places testing at 
 - Test-driven development is normative
 - Coverage reports are expected
 
-This project has **89 tests for ~200 lines of code**. This ratio seems absurd until you understand the testing philosophy.
+This project has **52 parser tests for ~200 lines of code**. This ratio seems absurd until you understand the testing philosophy.
 
 ### Structure: `tests/conftest.py`
 
@@ -355,7 +355,7 @@ def pytest_configure(config):
 
 ### Parametrized Tests: Test Explosion Without Code Explosion
 
-The project has 73 parametrized test cases:
+The project has 36 parametrized test cases:
 
 ```python
 # In test_common.py
@@ -374,12 +374,12 @@ class TestParseStringToTyped:
 ```
 
 **What this accomplishes:**
-- 1 test method × 73 cases = effective coverage
+- 1 test method × 36 cases = effective coverage
 - Easy to add cases: append tuple to `PARSE_TEST_CASES`
 - Pytest reports each case separately in verbose output
 - Cases are data, not code (easier to maintain)
 
-**Without parametrization**, you'd need 73 separate methods (nightmare to maintain).
+**Without parametrization**, you'd need 36 separate methods (nightmare to maintain).
 
 **Historical context**: XUnit-style testing (Java, C#) required this boilerplate. Python's pytest made it elegant.
 

@@ -13,6 +13,12 @@ sample_parse is a Python library and Click CLI. It converts a string to the most
 
 User instructions come first. When sources conflict, use this order after user instructions: this file, `docs/design/`, the named plan, other docs and references, `memory/`, code and tests, historical notes.
 
+<!-- BEGIN SHARED IMPLEMENTATION RULE -->
+## Implementation rule
+
+Before planning or changing code, confirm the need and trace the callers and data. Choose a solution in this order: existing repository code, standard library or platform features, installed dependencies, then a small complete implementation. Justify each new dependency, abstraction or option with a current requirement. Remove obsolete code when the contract permits it. Preserve security, accessibility, validation, error handling, correctness and effective tests.
+<!-- END SHARED IMPLEMENTATION RULE -->
+
 ## Load context in this order
 
 1. Read this file and [README.md](./README.md).
@@ -44,3 +50,23 @@ Keep each fact in its source file. Start each routed Markdown file with `gist: "
 ## Validation
 
 Run the smallest check that proves the change. For changes to context files, run `python3 scripts/check_context.py`.
+
+### Test setup and ownership
+
+- Load and validate shared immutable inputs once per run or isolated worker. Give each test its own mutable files, state and environment.
+- Check the existing assertion owner before you add a test. Preserve each distinct input, failure and execution boundary, including parser, CLI and process behavior.
+- Before you retire an assertion, map it to a retained owner. Update the links from every requirement and gate that it covers. Preserve identity, type, value and format checks where they apply.
+
+### Local and hosted verification
+
+From the repository root, run the full local gate:
+
+```sh
+set -e
+python3 scripts/secret_guard.py --tracked
+python3 scripts/check_context.py
+python3 scripts/plan_preflight.py --all
+bash scripts/test_docker.sh
+```
+
+For a pull request, also run `python3 scripts/secret_guard.py --range "$BASE_SHA..$HEAD_SHA"` with the actual base and head commits. Record `git rev-parse HEAD` and the working tree status with the results. Identify the hosted workflow run and check both required job conclusions against the exact PR head SHA before merge. Missing, stale, skipped, neutral and failed evidence are not success. Report test skips and their reasons. A skipped required test or prerequisite does not prove it passed.

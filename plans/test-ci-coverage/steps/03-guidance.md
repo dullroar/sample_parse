@@ -1,6 +1,6 @@
 ---
 id: 03-guidance
-status: pending
+status: done
 depends_on: [02-reuse]
 touches:
   - "AGENTS.md"
@@ -14,7 +14,7 @@ touches:
 lane: none
 gate: "test -s plans/test-ci-coverage/records/review.md && cmp .agents/skills/review/SKILL.md .claude/skills/review/SKILL.md && python3 scripts/plan_preflight.py --all"
 requirements: [R3]
-evidence: ""
+evidence: "Added the template rule, review skills, Ponytail credit and verification guidance. Updated parser counts and confirmed preserved entry points in a fresh review. See records/review.md."
 ---
 
 # Write maintenance rules and review the candidate
