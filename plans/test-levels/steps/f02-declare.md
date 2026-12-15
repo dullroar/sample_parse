@@ -1,6 +1,6 @@
 ---
 id: f02-declare
-status: pending
+status: done
 depends_on: [f01-audit]
 touches:
   - test-levels.toml
@@ -12,9 +12,9 @@ touches:
 lane: none
 requirements: [R2]
 gate: test -s test-levels.toml && python3 tests/test_levels_parity.py && grep -q '^exclusive = true' test-levels.toml && ((grep -q '^result: pass$' plans/test-levels/records/audit.md && grep -q '^ids-equal: yes$' plans/test-levels/records/audit.md) || (grep -q '^result: fail (ids not read)$' plans/test-levels/records/audit.md && grep -q '^ids: none$' plans/test-levels/records/declare.md && grep -q '^ids-reason: .' plans/test-levels/records/declare.md)) && grep -q '^validator: ok$' plans/test-levels/records/declare.md && grep -q '^full-level: passed$' plans/test-levels/records/declare.md && (grep -q '^ids-equal-to-audit: yes$' plans/test-levels/records/declare.md || (grep -q '^ids: none$' plans/test-levels/records/declare.md && grep -q '^ids-reason: .' plans/test-levels/records/declare.md)) && grep -q '^verdict: fresh$' plans/test-levels/records/declare.md && grep -Eq '^runner-commit: [0-9a-f]{40}$' plans/test-levels/records/declare.md && grep -q '^regression: ' plans/test-levels/records/declare.md && (test ! -f scripts/build_indexes.py || python3 scripts/build_indexes.py --check) && python3 scripts/plan_preflight.py plans/test-levels && (test ! -f scripts/check_context.py || python3 scripts/check_context.py) && git diff --check
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-15T16:50:13Z"
+evidence: gate passed 2026-12-15 at tree 10a9653e3cac (driver-verified)
 ---
 
 # Declare the levels, fix the report if needed and check the head
@@ -58,4 +58,7 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- Commits: `7386bfc` (`PYTEST_ADDOPTS=-v` in `scripts/test_docker.sh`), `673ac86` (declaration and parity test), `726629f` (audit record). The last commit holds the records.
+- Commands run (all passed): `python3 tests/test_levels_parity.py` (9 tests); `levels.py validate` (`levels: ok`); `python3 scripts/check_context.py`; `audit.py --ids pytest-verbose` twice (second run: 94 IDs, `ids-equal: yes`, `result: pass`); `checkpoint.py check ... --level full` (`CHECK PASSED`); `suite_ids.py compare` (equal, 94); `evidence.py status` (`verdict fresh`).
+- Skipped: hosted CI on the exact head (not run here; next: read the workflow run after the PR). Host run of `python3 -m pytest tests/ -v` (no `pytest` on the host; no regression level declared).
+- Scope note: the Dockerfile is outside `touches`, so `-v` comes from `PYTEST_ADDOPTS` in the script.

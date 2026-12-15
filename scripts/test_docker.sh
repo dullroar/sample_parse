@@ -20,5 +20,6 @@ git ls-files --cached --deduplicate -z \
     | tar --extract --file=- --directory="$work_dir/source"
 
 docker build --tag "$image" "$work_dir/source"
+# PYTEST_ADDOPTS adds -v to the pytest call in the image, so the log has test IDs.
 docker run --rm --name "$run_name" --network none --read-only \
-    --tmpfs /tmp:rw,nosuid,nodev "$image"
+    --env PYTEST_ADDOPTS=-v --tmpfs /tmp:rw,nosuid,nodev "$image"
