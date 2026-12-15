@@ -58,4 +58,7 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- Commits: `7386bfc` (`PYTEST_ADDOPTS=-v` in `scripts/test_docker.sh`), `673ac86` (declaration and parity test), `726629f` (audit record). The last commit holds the records.
+- Commands run (all passed): `python3 tests/test_levels_parity.py` (9 tests); `levels.py validate` (`levels: ok`); `python3 scripts/check_context.py`; `audit.py --ids pytest-verbose` twice (second run: 94 IDs, `ids-equal: yes`, `result: pass`); `checkpoint.py check ... --level full` (`CHECK PASSED`); `suite_ids.py compare` (equal, 94); `evidence.py status` (`verdict fresh`).
+- Skipped: hosted CI on the exact head (not run here; next: read the workflow run after the PR). Host run of `python3 -m pytest tests/ -v` (no `pytest` on the host; no regression level declared).
+- Scope note: the Dockerfile is outside `touches`, so `-v` comes from `PYTEST_ADDOPTS` in the script.
