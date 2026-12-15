@@ -1,0 +1,40 @@
+schema_version = 1
+
+# No regression level. The only host-side test command needs the dev extra, and
+# the audit did not confirm it. See plans/test-levels/records/declare.md.
+
+[levels.full]
+commands = [
+  "python3 scripts/secret_guard.py --tracked",
+  "python3 scripts/check_context.py",
+  "python3 scripts/plan_preflight.py --all",
+  "bash scripts/test_docker.sh",
+]
+timeout_minutes = 30
+exclusive = true
+ids = "pytest-verbose"
+ci_workflow = ".github/workflows/context.yml"
+ci_only = ["python3 scripts/secret_guard.py --range"]
+
+[[escalate]]
+reason = "shared fixtures and test discovery"
+paths = ["tests/fixtures/**", "tests/conftest.py", "tests/__init__.py", "pyproject.toml"]
+level = "full"
+compare_ids = true
+
+[[escalate]]
+reason = "files that build the test image or run the Docker suite"
+paths = ["Dockerfile", ".dockerignore", "scripts/test_docker.sh", "scripts/controls-requirements.txt"]
+level = "full"
+compare_ids = true
+
+[[escalate]]
+reason = "security controls and test infrastructure"
+paths = [
+  "scripts/secret_guard.py",
+  "scripts/scan_secrets.py",
+  "scripts/check_context.py",
+  "controls.toml",
+  ".github/workflows/**",
+]
+level = "full"
