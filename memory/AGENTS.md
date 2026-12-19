@@ -7,7 +7,7 @@ This folder holds memories for agents. Humans read `docs/` instead.
 - Record findings that cost time to discover, such as tool limits or failure causes. State the date, what you observed, and the conditions. State when a finding may expire.
 - Each file starts with front matter: `gist: "Read me when: <situation>"`.
 - Edit the existing file for a topic. Do not add a second file for the same topic.
-- **NEVER put PII, secrets, keys, tokens, passwords, personal paths or private host names in a memory.** Memory files are tracked by Git and can become public.
+- **Do not put PII, secrets, keys, tokens, passwords, personal paths or private host names in a memory**, because Git tracks memory files and they can become public.
 - Write in Simplified Technical English (ASD-STE100).
 - This file is generated. Run `python3 scripts/build_indexes.py` after any change. Do not edit the list below by hand.
 
