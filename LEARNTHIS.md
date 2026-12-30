@@ -232,9 +232,9 @@ Both files in this project specify lower bounds. For example, `click>=8.0.0`
 permits later versions. An exact pin such as `click==8.1.7` selects one
 version. A lock file would also need to account for transitive dependencies.
 
-Use `python -m pip install -r requirements.txt` for the local exercises.
-The [Dockerfile](Dockerfile) installs the development extra from a build
-copy of the project. The two environments can resolve different versions.
+The [local setup](README.md#run-from-source) and the [Dockerfile](Dockerfile)
+both use the `dev` extra in `pyproject.toml`. The two environments can
+resolve different versions.
 
 #### Why No `setup.py`?
 
@@ -547,21 +547,29 @@ Ruff is newer, faster, and increasingly popular. For this learning project, pyli
 
 ### How to Share This Project
 
-The following commands illustrate packaging after the package list matches
-the source tree. This checkout declares `sample` in `[tool.setuptools]`,
-so building or installing it directly fails. Use the [source setup](README.md#run-from-source)
-for the exercises.
+The distribution name is `sample-parse`. The `packages` list in
+`[tool.setuptools]` names the directory you import, `sample_parse`.
+The `[project.scripts]` table gives the command its name, `sample`.
 
 #### Option 1: Development Install (Local)
 
 ```bash
-pip install -e .
+python -m pip install -e .
 ```
 
-This installs the package in **editable mode**:
-- Code changes are immediately reflected
-- You can `import sample_parse` as if it's installed
-- Great for development
+An editable install picks up changes to the Python source. For a regular
+install, use `python -m pip install .` instead. Reinstall after source changes.
+
+To check either install, leave the checkout and run these commands in the
+active environment. This keeps the current directory from masking a missing
+package.
+
+```bash
+python -I -c 'from sample_parse import parse_string_to_typed as parse; print(parse("123"))'
+# 123
+sample parse 123
+# int: 123
+```
 
 #### Option 2: PyPI Distribution (Production)
 
@@ -610,7 +618,7 @@ Best practice: automate version extraction during build (e.g., setuptools_scm), 
 # From the checkout root
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 
 # Now you can:
 python -m pytest tests/ -v          # Run tests
@@ -660,9 +668,9 @@ This project didn't include pre-commit for simplicity, but it's standard practic
 The [context workflow](.github/workflows/context.yml) runs on pull requests
 and pushes to `master`. The `controls` job checks context, plan preflight
 and secrets. The `check` job also runs `bash scripts/test_docker.sh`.
-The container runs pytest and checks the repository context. To see why
-that build succeeds while a local editable install fails, compare
-`[tool.setuptools]` in `pyproject.toml` with the install step in `Dockerfile`.
+Docker installs the project from a temporary copy of the source and the
+unmodified `pyproject.toml`. The container runs pytest and checks the
+repository context.
 
 ---
 
@@ -743,12 +751,12 @@ This line:
 - Points to `sample_parse.cli` module, `cli` function
 - Is discoverable by reading `pyproject.toml`
 
-Without explicit configuration, users would need to do:
-```bash
-python -m sample_parse.cli
-```
+Both commands call the same function and print `int: 123`.
 
-Configured approach is better.
+```bash
+sample parse 123
+python -m sample_parse.cli parse 123
+```
 
 ### 5. Type Hints: The ROI Improves Over Time
 
