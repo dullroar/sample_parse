@@ -9,11 +9,9 @@ RUN apt-get update \
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE=1
 
-# The package table still names the old directory. Fix only the install copy.
 COPY pyproject.toml README.md /tmp/sample-parse-install/
 COPY sample_parse/ /tmp/sample-parse-install/sample_parse/
-RUN sed -i 's/^packages = \["sample"\]$/packages = ["sample_parse"]/' /tmp/sample-parse-install/pyproject.toml \
-    && PIP_CONFIG_FILE=/dev/null python -m pip --no-cache-dir install '/tmp/sample-parse-install[dev]' \
+RUN PIP_CONFIG_FILE=/dev/null python -m pip --no-cache-dir install '/tmp/sample-parse-install[dev]' \
     && rm -rf /tmp/sample-parse-install
 
 WORKDIR /work

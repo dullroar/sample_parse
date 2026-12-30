@@ -17,18 +17,19 @@ A simple, elegant utility for parsing strings to their intended Python types. It
 ## Run from source
 
 Use Python 3.11 or later for the full test suite. From the checkout root,
-create a virtual environment and install the CLI and development dependencies.
+create a virtual environment and install the project in editable mode with its
+development dependencies.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # On Windows use .venv\Scripts\activate
-python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 ```
 
-Run the examples and module commands below from the checkout root.
-The package list in `pyproject.toml` names `sample`, but the source directory
-is `sample_parse`. An editable install fails. The [Dockerfile](Dockerfile)
-corrects the name only in its temporary install copy.
+For a regular install of the library and CLI, use `python -m pip install .`
+instead. With either install, you can import `sample_parse` and run the
+`sample` command from any directory in the active environment. Run
+`examples.py` from the checkout root.
 
 ## Quick Start
 
@@ -71,34 +72,34 @@ result = parse_string_to_typed('hello')
 
 ### Command-Line Interface
 
-The CLI provides convenient access to the parsing functionality:
+Use the installed `sample` command or run `python -m sample_parse.cli` with the same arguments.
 
 #### Parse a single value
 ```bash
-python -m sample_parse.cli parse "123"
+sample parse "123"
 # Output: int: 123
 
-python -m sample_parse.cli parse '{"key": "value"}'
+sample parse '{"key": "value"}'
 # Output: dict: {'key': 'value'}
 
-python -m sample_parse.cli parse "3.14"
+sample parse "3.14"
 # Output: float: 3.14
 
-python -m sample_parse.cli parse "/[a-z]+/"
+sample parse "/[a-z]+/"
 # Output: Pattern: /[a-z]+/
 ```
 
 #### Parse multiple values
 ```bash
-python -m sample_parse.cli parse-batch "123" "3.14" '{"key": "value"}'
+sample parse-batch "123" "3.14" '{"key": "value"}'
 ```
 
 #### Output as JSON
 ```bash
-python -m sample_parse.cli parse "123" --json
+sample parse "123" --json
 # Output: 123
 
-python -m sample_parse.cli parse '{"key": "value"}' --json
+sample parse '{"key": "value"}' --json
 # Output: {
 #   "key": "value"
 # }

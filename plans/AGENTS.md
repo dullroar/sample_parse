@@ -23,7 +23,5 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
-* [source-install/plan.md](./source-install/plan.md)
-  Read me when: repairing source installs and removing the Docker packaging workaround.
 
 <!-- END GENERATED INDEX -->
