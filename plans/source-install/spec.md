@@ -1,6 +1,7 @@
 # Install sample_parse from the checkout
 
-Status: draft for review. Execution has not started.
+Status: complete. The maintainer authorized execution on 2026-12-30.
+See the [step record](./steps/01-install.md#record) for verification.
 
 ## Goal and exclusions
 
