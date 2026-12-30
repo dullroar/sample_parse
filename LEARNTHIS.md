@@ -23,21 +23,20 @@ A comprehensive, opinionated guide to contemporary Python development practices 
 You've likely lived through the evolution of packaging and dependency management across languages. Python has had a **chaotic history**:
 
 - **Before 2020s**: setuptools, `setup.py`, `setup.cfg`, various competing packaging tools (distutils, pip, conda, poetry, pipenv...)
-- **2020 onwards**: **PEP 517/518/620** unified the ecosystem around `pyproject.toml`
+- **2020 onwards**: **PEP 517/518** unified the ecosystem around `pyproject.toml`
 
 The `sample-parse` project uses **modern conventions** (as of 2024-2026) which represent the Python ecosystem's consensus on how projects *should* be structured.
 
 **Key References:**
 - PEP 517: "A build-system independent format" - https://www.python.org/dev/peps/pep-0517/
 - PEP 518: "Specifying build system requirements" - https://www.python.org/dev/peps/pep-0518/
-- PEP 620: "Isolate from unsupported platform configurations" - https://www.python.org/dev/peps/pep-0620/
 - Modern Python Packaging Landscape: https://packaging.python.org/
 
 ### What This Project Demonstrates
 
 `sample-parse` is intentionally **small but complete**:
 - **Minimal**: No framework complexity, no 50-layer abstraction
-- **Production-ready**: Linting, testing, packaging, documentation
+- **Packaging exercise**: Compare the package directory with the build settings and the [source setup](README.md#run-from-source).
 - **Modern**: Uses current best practices (2024+)
 - **Realistic**: Mirrors how real Python projects are structured
 
@@ -56,7 +55,7 @@ sample-parse/
 ├── .vscode/                   # IDE configuration (team consistency)
 ├── .pylintrc                  # Linter configuration
 ├── pyproject.toml            # **Single source of truth for project metadata**
-├── requirements.txt          # Pinned dependencies for reproducibility
+├── requirements.txt          # CLI and development dependency minimums
 ├── examples.py               # Getting-started reference
 ├── README.md                 # User-facing documentation
 └── LICENSE                   # Legal foundation
@@ -112,7 +111,7 @@ __all__ = ["parse_string_to_typed"]
 This serves multiple purposes:
 1. **Documents the public API**: Users see immediately what to import
 2. **Version centralization**: Single source of truth for versioning
-3. **Module documentation**: Package-level docstring visible to `help(sample)`
+3. **Module documentation**: Package-level docstring visible to `help(sample_parse)`
 4. **Namespace cleanliness**: Extra imports (like `json`, `re`) stay internal to `common.py`
 
 Why not expose CLI code? Because:
@@ -180,7 +179,7 @@ python/
 
 This project has what looks redundant:
 - `pyproject.toml` - Project metadata, build system, development dependencies
-- `requirements.txt` - Pinned versions for reproducibility
+- `requirements.txt` - CLI and development dependency minimums
 - `setup.py` - Not present (intentionally modern)
 
 #### `pyproject.toml`: The Constitution
@@ -204,17 +203,15 @@ dependencies = ["click>=8.0.0"]
 dev = ["pytest>=7.0", "black>=23.0", ...]
 
 [project.scripts]           # Command-line entry points
-sample = "sample.cli:cli"
+sample = "sample_parse.cli:cli"
 
 [tool.black]                # Tool-specific configuration
 line-length = 88
 
-[tool.pytest.ini_options]   # pytest behavior
-testpaths = ["tests"]
 ```
 
 **Why `pyproject.toml` matters:**
-- **PEP 517 compliance**: Any build tool (pip, poetry, flit, PDM) can build this
+- **Build backend**: The project selects setuptools. Its package list must match the source tree.
 - **Single file principle**: All metadata lives here, not scattered across files
 - **Tool standardization**: Black, pytest, mypy, isort all read from `pyproject.toml`
 - **Reproducibility**: Version requirements are explicit
@@ -229,43 +226,15 @@ Modern Python consolidated this. The win is enormous.
 
 **Reference**: https://pip.pypa.io/en/latest/reference/build-system/pyproject-toml/
 
-#### `requirements.txt`: Pins for CI and Production
+#### Minimum versions and pins
 
-While `pyproject.toml` specifies *what* you need, `requirements.txt` pins *exact versions*:
+Both files in this project specify lower bounds. For example, `click>=8.0.0`
+permits later versions. An exact pin such as `click==8.1.7` selects one
+version. A lock file would also need to account for transitive dependencies.
 
-```
-click==8.1.7
-pytest==7.4.2
-black==23.11.0
-```
-
-**Why separate files?**
-
-| Scenario | Use |
-|----------|-----|
-| Local dev: `pip install -e ".[dev]"` | Uses `pyproject.toml` (flexible versions) |
-| CI/CD build: `pip install -r requirements.txt` | Uses `requirements.txt` (locked versions) |
-| Production deployment | Uses `requirements.txt` (locked versions) |
-
-**Philosophy**: 
-- During development, you want *flexibility* ("give me pytest >= 7.0, I don't care about the minor version")
-- In CI/production, you want *reproducibility* ("pytest == 7.4.2, exactly")
-
-This is earned complexity: it solves real problems (dependency drift, environment differences).
-
-**How to maintain `requirements.txt`:**
-```bash
-# Generate locked versions after updating pyproject.toml
-pip install pip-tools
-pip-compile --output-file=requirements.txt pyproject.toml
-```
-
-Or use newer tools:
-- **PDM** (https://pdm-project.org/) - Modern replacement for pip
-- **Poetry** (https://python-poetry.org/) - All-in-one dependency manager
-- **uv** (https://github.com/astral-sh/uv) - Rust-based, extremely fast
-
-Each has trade-offs; this project chose pip + pip-tools for simplicity.
+Use `python -m pip install -r requirements.txt` for the local exercises.
+The [Dockerfile](Dockerfile) installs the development extra from a build
+copy of the project. The two environments can resolve different versions.
 
 #### Why No `setup.py`?
 
@@ -341,9 +310,9 @@ def pytest_configure(config):
 
 2. **Custom markers** (in `pytest_configure`):
    ```bash
-   pytest tests/ -m json    # Run only JSON-related tests
+   python -m pytest tests/test_common.py::TestJsonParsing
    ```
-   - Organizes tests by concern
+   - This example selects a class. Registering a marker alone does not mark a test.
    - Enables selective test runs
 
 **Why this matters:**
@@ -444,7 +413,7 @@ pylint finds:
 - Logical errors
 - Code complexity issues
 
-**Rating system**: 10.00/10 is perfect. This project maintains 10.00/10.
+**Rating system**: A rating applies to a specific run. The current workflow does not run Pylint.
 
 Configuration in `.pylintrc`:
 
@@ -525,7 +494,7 @@ def parse_string_to_typed(value: str) -> Any:
 mypy reads these hints and checks for type inconsistencies:
 
 ```python
-result: int = parse_string_to_typed("hello")  # Error: returns str, not int
+result: int = parse_string_to_typed("hello")  # Any allows this, but the value is a string.
 ```
 
 Benefits:
@@ -578,6 +547,11 @@ Ruff is newer, faster, and increasingly popular. For this learning project, pyli
 
 ### How to Share This Project
 
+The following commands illustrate packaging after the package list matches
+the source tree. This checkout declares `sample` in `[tool.setuptools]`,
+so building or installing it directly fails. Use the [source setup](README.md#run-from-source)
+for the exercises.
+
 #### Option 1: Development Install (Local)
 
 ```bash
@@ -618,7 +592,7 @@ This project uses **semantic versioning** (MAJOR.MINOR.PATCH):
 │   └──────└────────────────  Major: breaking changes (1.0.0)
 ```
 
-Specified in one place: `__init__.py` (or `pyproject.toml`):
+Keep the version in `sample_parse/__init__.py` in sync with `pyproject.toml`.
 
 ```python
 __version__ = "0.1.0"
@@ -633,21 +607,15 @@ Best practice: automate version extraction during build (e.g., setuptools_scm), 
 ### Local Development Setup
 
 ```bash
-# Clone project
-git clone <repo>
-cd sample-parse
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install in editable mode with development dependencies
-pip install -e ".[dev]"
+# From the checkout root
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
 
 # Now you can:
-pytest tests/ -v              # Run tests
+python -m pytest tests/ -v          # Run tests
 black sample_parse/ tests/          # Auto-format
-pylint sample_parse/ tests/         # Lint
+pylint sample_parse/ tests/         # Optional, install pylint separately
 mypy sample_parse/                  # Type-check
 python examples.py            # See examples
 ```
@@ -687,38 +655,14 @@ This project didn't include pre-commit for simplicity, but it's standard practic
 
 **Reference**: https://pre-commit.com/
 
-### CI/CD: GitHub Actions Example
+### CI/CD: GitHub Actions
 
-```yaml
-# .github/workflows/test.yml
-name: Tests
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: [3.8, 3.9, '3.10', 3.11]
-    
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
-      - run: black --check sample_parse/ tests/
-      - run: isort --check-only sample_parse/ tests/
-      - run: pylint sample_parse/ tests/
-      - run: mypy sample_parse/
-      - run: pytest tests/ --cov=sample_parse
-```
-
-This project doesn't use GitHub Actions (to keep scope small), but professional projects do. This ensures:
-- Tests pass on all supported Python versions
-- Code quality standards met before merge
-- Coverage doesn't regress
+The [context workflow](.github/workflows/context.yml) runs on pull requests
+and pushes to `master`. The `controls` job checks context, plan preflight
+and secrets. The `check` job also runs `bash scripts/test_docker.sh`.
+The container runs pytest and checks the repository context. To see why
+that build succeeds while a local editable install fails, compare
+`[tool.setuptools]` in `pyproject.toml` with the install step in `Dockerfile`.
 
 ---
 
@@ -779,7 +723,7 @@ sample_parse/
 Why separate files?
 
 - **Scaling**: If parsing logic grows, `common.py` contains it
-- **Testing**: CLI code isn't tested directly (tested through CLI interface)
+- **Testing**: `tests/test_common.py` exercises the parser directly. Check CLI formatting separately.
 - **Reusability**: `common.py` can be used by web API and CLI alike
 - **Team work**: Different people can work on `common.py` and `cli.py` without merge conflicts
 
@@ -795,13 +739,13 @@ sample = "sample_parse.cli:cli"
 ```
 
 This line:
-- Installs a `sample` command-line tool
+- Declares the `sample` command for a successful package install
 - Points to `sample_parse.cli` module, `cli` function
 - Is discoverable by reading `pyproject.toml`
 
 Without explicit configuration, users would need to do:
 ```bash
-python -m sample.cli
+python -m sample_parse.cli
 ```
 
 Configured approach is better.
@@ -899,7 +843,7 @@ If you had to distill modern Python development to essentials:
 1. **Project metadata lives in `pyproject.toml`** (not setup.py, not setup.cfg)
 2. **Code and tests are separate directories** (psychological and practical boundary)
 3. **Tests are comprehensive, parametrized, and run automatically** (specification + regression protection)
-4. **Code quality is automated** (black, isort, pylint, mypy run without human intervention)
+4. **Automate checks**. Here CI runs tests and repository controls. The style and type checks are local.
 5. **Types are optional but encouraged** (hint, don't enforce)
 6. **Documentation is embedded in docstrings** (not separate files)
 7. **Tools are configured in pyproject.toml** (single source of truth)

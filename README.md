@@ -12,20 +12,23 @@ A simple, elegant utility for parsing strings to their intended Python types. It
 - **Regex Patterns**: Recognizes and compiles regular expressions
 - **Number Parsing**: Supports decimals, floats, hex, octal, and binary integers
 - **CLI Tool**: Includes a command-line interface for easy testing
-- **Zero Dependencies** (core library): The parsing library has no external dependencies; the CLI optional requires Click
+- **Dependencies**: The parser uses the standard library. The CLI uses Click.
 
-## Installation
+## Run from source
 
-### From source
+Use Python 3.11 or later for the full test suite. From the checkout root,
+create a virtual environment and install the CLI and development dependencies.
+
 ```bash
-cd sample-parse
-pip install -e .
+python -m venv .venv
+source .venv/bin/activate  # On Windows use .venv\Scripts\activate
+python -m pip install -r requirements.txt
 ```
 
-### With development dependencies
-```bash
-pip install -e ".[dev]"
-```
+Run the examples and module commands below from the checkout root.
+The package list in `pyproject.toml` names `sample`, but the source directory
+is `sample_parse`. An editable install fails. The [Dockerfile](Dockerfile)
+corrects the name only in its temporary install copy.
 
 ## Quick Start
 
@@ -35,7 +38,7 @@ pip install -e ".[dev]"
 python examples.py
 ```
 
-This runs interactive examples showing the parser handling JSON, numbers, regex, Python literals, and edge cases—perfect for getting a feel for the module.
+This prints the input, result and Python type for each example.
 
 ### Use as a library
 
@@ -72,30 +75,30 @@ The CLI provides convenient access to the parsing functionality:
 
 #### Parse a single value
 ```bash
-sample parse "123"
+python -m sample_parse.cli parse "123"
 # Output: int: 123
 
-sample parse '{"key": "value"}'
+python -m sample_parse.cli parse '{"key": "value"}'
 # Output: dict: {'key': 'value'}
 
-sample parse "3.14"
+python -m sample_parse.cli parse "3.14"
 # Output: float: 3.14
 
-sample parse "/[a-z]+/"
+python -m sample_parse.cli parse "/[a-z]+/"
 # Output: Pattern: /[a-z]+/
 ```
 
 #### Parse multiple values
 ```bash
-sample parse-batch "123" "3.14" '{"key": "value"}'
+python -m sample_parse.cli parse-batch "123" "3.14" '{"key": "value"}'
 ```
 
 #### Output as JSON
 ```bash
-sample parse "123" --json
+python -m sample_parse.cli parse "123" --json
 # Output: 123
 
-sample parse '{"key": "value"}' --json
+python -m sample_parse.cli parse '{"key": "value"}' --json
 # Output: {
 #   "key": "value"
 # }
@@ -132,14 +135,8 @@ docker run --rm --name "sample-parse-${image#*:}" --network none --read-only \
     --tmpfs /tmp:rw,nosuid,nodev "$image"
 ```
 
-To run the migration plan from the base checkout, install `ralph-looper` and
-put it on `PATH`. From the repository root, run:
-
-```bash
-ralph-looper --repo . --plan ralphify --agent codex
-```
-
-Find the Ralph runner guide in the [docs index](docs/README.md).
+The [migration plan](plans/archive/ralphify/plan.md) is archived.
+See the [plan index](plans/AGENTS.md) for active work.
 
 ### Host tests
 
@@ -149,21 +146,22 @@ The project uses **pytest** for modern, idiomatic Python testing with parametriz
 
 ```bash
 # Run all tests
-pytest tests/ -v
+python -m pytest tests/ -v
 
 # Run tests with coverage report
-pytest tests/ --cov=sample --cov-report=html
+python -m pytest tests/ --cov=sample_parse --cov-report=html
 
 # Run a specific test class
-pytest tests/test_common.py::TestJsonParsing -v
+python -m pytest tests/test_common.py::TestJsonParsing -v
 
 # Run with coverage report
-pytest tests/ --cov=sample --cov-report=term-missing
+python -m pytest tests/ --cov=sample_parse --cov-report=term-missing
 ```
 
 ### Test suite organization
 
-**52 parser tests** in `tests/test_common.py` (85 collected tests across all test modules), organized into:
+**52 parser tests** in `tests/test_common.py`. Run `python -m pytest --collect-only -q`
+to count all tests, including the repository controls. The parser tests include
 - **36 parametrized test cases** covering all parsing pathways:
   - JSON (objects, arrays, primitives, numbers)
   - Python literals (tuples, sets, True/False, None)
@@ -178,13 +176,11 @@ pytest tests/ --cov=sample --cov-report=term-missing
   - `TestEdgeCases` - Empty strings, whitespace, invalid input fallbacks
   - `TestPythonLiterals` - Tuples, sets, Python keywords
 
-**Result:** 100% pass rate, 10.00/10 pylint rating
-
 ## Project Structure
 
 ```
-sample/
-├── sample/                          # Main package
+sample_parse/
+├── sample_parse/                   # Main package
 │   ├── __init__.py                 # Package initialization
 │   ├── common.py                   # Core parsing logic
 │   └── cli.py                      # Click-based CLI
@@ -205,16 +201,7 @@ sample/
 
 ## Development
 
-### Set up development environment
-
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install in editable mode with dev dependencies
-pip install -e ".[dev]"
-```
+See [Run from source](#run-from-source) for setup.
 
 ### Run examples
 
@@ -228,33 +215,33 @@ python examples.py
 
 ```bash
 # Run all tests with verbose output
-pytest tests/ -v
+python -m pytest tests/ -v
 
 # Run specific test class
-pytest tests/test_common.py::TestJsonParsing -v
+python -m pytest tests/test_common.py::TestJsonParsing -v
 
 # Run with coverage report
-pytest tests/ --cov=sample --cov-report=html
+python -m pytest tests/ --cov=sample_parse --cov-report=html
 ```
 
 ### Code quality tools
 
 ```bash
-# Linting (configured in .pylintrc)
-pylint sample/ tests/ examples.py
+# Optional linting with Pylint installed separately
+pylint sample_parse/ tests/ examples.py
 
 # Code formatting
-black sample/ tests/ examples.py
-isort sample/ tests/ examples.py
+black sample_parse/ tests/ examples.py
+isort sample_parse/ tests/ examples.py
 
 # Type checking
-mypy sample/
+mypy sample_parse/
 ```
 
 ### Code style
 
 The project uses:
-- **Pylint** for linting (rating: 10.00/10) - configured in `.pylintrc`
+- **Pylint** for linting - configured in `.pylintrc`
 - **Black** for code formatting (88 char line length)
 - **isort** for import organization
 - **mypy** for static type checking
@@ -270,8 +257,6 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 Contributions are welcome! Please feel free to submit a pull request or open an issue.
 
-## Author
-
-Your Name - [your.email@example.com](mailto:your.email@example.com)
+## Acknowledgement
 
 Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.
